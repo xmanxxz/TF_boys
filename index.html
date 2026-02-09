@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>TF家族追星小助手</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#101826;
+      --muted:#8aa0b6;
+      --text:#e7eef7;
+      --accent:#6ee7ff;
+      --accent2:#a78bfa;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --line:#1f2a3a;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --radius2: 12px;
+      --pad: 14px;
+      --pad2: 10px;
+      --max: 1100px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 700px at 20% 0%, rgba(110,231,255,.12), transparent 60%),
+                  radial-gradient(900px 600px at 80% 10%, rgba(167,139,250,.13), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:var(--max); margin:0 auto; padding:18px 16px 50px}
+    header{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between;
+      padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(16,24,38,.65);
+      box-shadow:var(--shadow); backdrop-filter: blur(8px);
+    }
+    .brand h1{margin:0; font-size:20px; letter-spacing:.3px}
+    .brand p{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.4}
+    .pillrow{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .pill{
+      border:1px solid var(--line); background:#0d1624; color:var(--muted);
+      padding:8px 10px; border-radius:999px; font-size:12px; display:flex; gap:8px; align-items:center;
+    }
+    .pill strong{color:var(--text); font-weight:600}
+    .grid{margin-top:14px; display:grid; grid-template-columns: 320px 1fr; gap:14px}
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      .pillrow{justify-content:flex-start}
+    }
+    .card{
+      border:1px solid var(--line); border-radius:var(--radius);
+      background:rgba(16,24,38,.65); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .card h2{margin:0; font-size:14px; padding:12px 14px; border-bottom:1px solid var(--line)}
+    .card .body{padding:14px}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .col{flex:1 1 180px}
+    label{display:block; color:var(--muted); font-size:12px; margin:0 0 6px}
+    input, select, textarea, button{
+      font-family:var(--sans);
+      width:100%; padding:10px 10px;
+      border-radius:12px; border:1px solid var(--line);
+      background:#0c1522; color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:86px; resize:vertical}
+    button{
+      cursor:pointer; font-weight:600;
+      background: linear-gradient(90deg, rgba(110,231,255,.20), rgba(167,139,250,.20));
+    }
+    button:hover{border-color: rgba(110,231,255,.55)}
+    .btnrow{display:flex; gap:10px; flex-wrap:wrap}
+    .btnrow button{width:auto; padding:10px 12px}
+    .btn-ghost{background:#0c1522}
+    .btn-bad{background:rgba(251,113,133,.15); border-color:rgba(251,113,133,.35)}
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:10px; border-bottom:1px solid var(--line);
+      background:rgba(12,21,34,.6);
+    }
+    .tab{
+      width:auto; padding:8px 10px; border-radius:999px;
+      border:1px solid var(--line); background:#0c1522;
+      color:var(--muted); font-size:12px;
+      cursor:pointer;
+    }
+    .tab.active{color:var(--text); border-color:rgba(110,231,255,.55)}
+    .panel{display:none}
+    .panel.active{display:block}
+    .list{display:flex; flex-direction:column; gap:10px}
+    .item{
+      padding:12px; border:1px solid var(--line); border-radius:var(--radius2); background:#0c1522;
+      display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
+    }
+    .item .meta{min-width:0}
+    .item .meta .title{font-weight:700; font-size:13px; margin:0 0 5px}
+    .item .meta .sub{color:var(--muted); font-size:12px; line-height:1.35}
+    .item .ops{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 8px; border-radius:999px; font-size:11px;
+      border:1px solid var(--line); color:var(--muted);
+      background:#0b1220;
+      white-space:nowrap;
+    }
+    .tag.ok{border-color:rgba(52,211,153,.35); color:rgba(52,211,153,.95)}
+    .tag.warn{border-color:rgba(251,191,36,.35); color:rgba(251,191,36,.95)}
+    .tag.bad{border-color:rgba(251,113,133,.35); color:rgba(251,113,133,.95)}
+    .mini{
+      width:auto; padding:8px 10px; border-radius:12px; font-size:12px;
+      background:#0b1220;
+    }
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;
+    }
+    @media (max-width: 520px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .kpi .box{
+      padding:12px; border:1px solid var(--line); border-radius:var(--radius2); background:#0c1522;
+    }
+    .kpi .box .n{font-size:18px; font-weight:800}
+    .kpi .box .t{color:var(--muted); font-size:12px; margin-top:4px}
+    .hint{color:var(--muted); font-size:12px; line-height:1.5; margin:8px 0 0}
+    .mono{font-family:var(--mono)}
+    .split{height:1px; background:var(--line); margin:12px 0}
+    .toast{
+      position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+      background:#0c1522; border:1px solid var(--line); border-radius:999px;
+      padding:10px 14px; color:var(--text); box-shadow:var(--shadow);
+      display:none; gap:10px; align-items:center; font-size:12px;
+      max-width:92vw;
+    }
+    .toast.show{display:flex}
+    .muted{color:var(--muted)}
+  
+    .item.bias{
+      border-color: rgba(110,231,255,.55);
+      background: linear-gradient(90deg, rgba(110,231,255,.10), rgba(167,139,250,.06));
+    }
+    .item .title .heart{margin-left:6px; font-size:13px; opacity:.95}
+    dialog{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(12,21,34,.98);
+      color: var(--text);
+      padding:0;
+      width:min(720px, 92vw);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop{background: rgba(0,0,0,.55)}
+    .dlg-head{padding:12px 14px; border-bottom:1px solid var(--line); font-weight:800}
+    .dlg-body{padding:14px}
+    .dlg-foot{padding:12px 14px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>TF家族追星小助手</h1>
+        <p>一站式追星工具：<b>成员/代际关注</b>、<b>日程提醒</b>、<b>物料收藏</b>、<b>应援打卡</b>、<b>预算/周边</b>。数据默认保存在本地（localStorage）。</p>
+      </div>
+      <div class="pillrow" id="topPills">
+        <div class="pill"><span class="muted">当前关注</span> <strong id="pillBias">未设置</strong></div>
+        <div class="pill"><span class="muted">下个日程</span> <strong id="pillNext">暂无</strong></div>
+        <div class="pill"><span class="muted">物料收藏</span> <strong id="pillMedia">0</strong></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 左侧：Quick Setup & Stats -->
+      <section class="card">
+        <h2>快速设置</h2>
+        <div class="body">
+          <div class="row">
+            <div class="col">
+              <label>“本命/重点关注”</label>
+              <input id="biasName" placeholder="例如：××（成员名或团名）" />
+            </div>
+            <div class="col">
+              <label>偏好代际（可多选）</label>
+              <select id="favGen" multiple size="4">
+                <option value="1">TF家族 1代</option>
+                <option value="2">TF家族 2代</option>
+                <option value="3">TF家族 3代</option>
+                <option value="4">TF家族 4代</option>
+              </select>
+              <div class="hint">按住 Ctrl / Command 可多选</div>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="kpi">
+            <div class="box">
+              <div class="n" id="kpiEvents">0</div>
+              <div class="t">已记录日程</div>
+            </div>
+            <div class="box">
+              <div class="n" id="kpiCheckins">0</div>
+              <div class="t">应援打卡</div>
+            </div>
+            <div class="box">
+              <div class="n" id="kpiBudget">0</div>
+              <div class="t">本月花费（￥）</div>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="btnrow">
+            <button id="saveProfileBtn">保存设置</button>
+            <button class="btn-ghost" id="exportBtn">导出数据</button>
+            <button class="btn-ghost" id="importBtn">导入数据</button>
+            <input type="file" id="importFile" accept="application/json" style="display:none" />
+            <button class="btn-bad" id="resetBtn">清空本地数据</button>
+          </div>
+
+          <p class="hint">
+            ✅ 有用功能设计思路：
+            <br>1) <b>聚合</b>：把微博/B站/抖音/小红书链接、直播回放、团综剪辑统一收藏；
+            <br>2) <b>不漏信息</b>：手动记录重要日程 + 本地提醒（浏览器通知可扩展）；
+            <br>3) <b>追星不“内耗”</b>：应援清单、打卡习惯、预算管理与复盘；
+            <br>4) <b>对外输出</b>：一键生成“应援计划”文本（方便发群/发超话）。
+          </p>
+        </div>
+      </section>
+
+      <!-- 右侧：Main Tabs -->
+      <section class="card">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="events">日程提醒</button>
+          <button class="tab" data-tab="media">物料收藏</button>
+          <button class="tab" data-tab="support">应援打卡</button>
+          <button class="tab" data-tab="shopping">周边/预算</button>
+          <button class="tab" data-tab="notes">成员/代际笔记</button>
+        </div>
+
+        <!-- 日程提醒 -->
+        <div class="body panel active" id="panel-events">
+          <h2 style="padding:0;border:0;margin:0 0 10px;font-size:14px;">日程提醒</h2>
+          <div class="row">
+            <div class="col">
+              <label>标题</label>
+              <input id="evTitle" placeholder="例如：舞台/直播/生日/见面会/团综更新" />
+            </div>
+            <div class="col">
+              <label>关联对象（成员/团/代际）</label>
+              <input id="evWho" placeholder="例如：本命 / 3代 / ××" />
+            </div>
+            <div class="col">
+              <label>时间（本地）</label>
+              <input id="evTime" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>优先级</label>
+              <select id="evPrio">
+                <option value="high">高（必看）</option>
+                <option value="med" selected>中（尽量看）</option>
+                <option value="low">低（随缘）</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label>链接（可选）</label>
+              <input id="evLink" placeholder="例如：直播间/官博/团综页面链接" />
+            </div>
+            <div class="col">
+              <label>备注（可选）</label>
+              <input id="evNote" placeholder="例如：提前10分钟进，记得录屏/截图" />
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>&nbsp;</label>
+              <button id="addEventBtn">添加日程</button>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>搜索/过滤</label>
+              <input id="eventSearch" placeholder="输入关键词：成员名/代际/标题..." />
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>只看</label>
+              <select id="eventFilter">
+                <option value="all" selected>全部</option>
+                <option value="upcoming">未开始</option>
+                <option value="past">已结束</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="list" id="eventList"></div>
+          <p class="hint">小建议：你可以把“生日/纪念日/官宣日/节目更新时间”都录进去，配合优先级就不会漏。</p>
+        </div>
+
+        <!-- 物料收藏 -->
+        <div class="body panel" id="panel-media">
+          <h2 style="padding:0;border:0;margin:0 0 10px;font-size:14px;">物料收藏（链接聚合）</h2>
+
+          <div class="row" style="margin-bottom:10px;">
+            <div class="col">
+              <label>代际筛选（一键）</label>
+              <div class="btnrow" id="mediaGenChips" style="gap:8px;">
+                <button class="mini btn-ghost" data-gen="all">全部</button>
+                <button class="mini btn-ghost" data-gen="1">1代</button>
+                <button class="mini btn-ghost" data-gen="2">2代</button>
+                <button class="mini btn-ghost" data-gen="3">3代</button>
+                <button class="mini btn-ghost" data-gen="4">4代</button>
+                <button class="mini" data-gen="fav">只看我关注代际</button>
+              </div>
+              <div class="hint">提示：物料的“标签”里写 <span class="mono">1代/2代/3代/4代</span>（或“一代/二代/三代/四代”）就能自动识别代际。</div>
+            </div>
+          </div>
+
+          <dialog id="media2eventDlg">
+            <div class="dlg-head">把物料加入日程</div>
+            <div class="dlg-body">
+              <div class="row">
+                <div class="col">
+                  <label>日程标题</label>
+                  <input id="m2eTitle" />
+                </div>
+                <div class="col">
+                  <label>关联对象（成员/团/代际）</label>
+                  <input id="m2eWho" />
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <div class="col">
+                  <label>时间（本地）</label>
+                  <input id="m2eTime" type="datetime-local" />
+                </div>
+                <div class="col">
+                  <label>优先级</label>
+                  <select id="m2ePrio">
+                    <option value="high">高（必看）</option>
+                    <option value="med" selected>中（尽量看）</option>
+                    <option value="low">低（随缘）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <div class="col">
+                  <label>链接</label>
+                  <input id="m2eLink" />
+                </div>
+                <div class="col">
+                  <label>备注（可选）</label>
+                  <input id="m2eNote" placeholder="例如：更新了就看 / 记得收藏 / 适合睡前看" />
+                </div>
+              </div>
+              <div class="hint" style="margin-top:10px;">保存后会出现在「日程提醒」里，并且自动带上物料链接。</div>
+            </div>
+            <div class="dlg-foot">
+              <button class="mini btn-ghost" id="m2eCancel">取消</button>
+              <button class="mini" id="m2eSave">加入日程</button>
+            </div>
+          </dialog>
+
+
+          <div class="row">
+            <div class="col">
+              <label>标题</label>
+              <input id="mTitle" placeholder="例如：团综EP3 高能片段 / 练习室直拍" />
+            </div>
+            <div class="col">
+              <label>平台</label>
+              <select id="mPlatform">
+                <option value="Weibo">微博</option>
+                <option value="Bilibili" selected>B站</option>
+                <option value="Douyin">抖音</option>
+                <option value="Xiaohongshu">小红书</option>
+                <option value="Other">其它</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>标签</label>
+              <input id="mTags" placeholder="例如：3代,直拍,舞台,搞笑（逗号分隔）" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label>链接</label>
+              <input id="mLink" placeholder="粘贴URL（建议完整链接）" />
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>&nbsp;</label>
+              <button id="addMediaBtn">收藏物料</button>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>搜索</label>
+              <input id="mediaSearch" placeholder="按标题/标签/平台搜索..." />
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>状态</label>
+              <select id="mediaFilter">
+                <option value="all" selected>全部</option>
+                <option value="unwatched">未看</option>
+                <option value="watched">已看</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="list" id="mediaList"></div>
+          <p class="hint">小建议：收藏时把“代际/成员/关键词”写进标签，后面找物料会超级快。</p>
+        </div>
+
+        <!-- 应援打卡 -->
+        <div class="body panel" id="panel-support">
+          <h2 style="padding:0;border:0;margin:0 0 10px;font-size:14px;">应援打卡（习惯 + 复盘）</h2>
+
+          <div class="row">
+            <div class="col">
+              <label>应援任务</label>
+              <input id="sTask" placeholder="例如：超话签到 / 评论转发 / 打榜 / 安利剪辑" />
+            </div>
+            <div class="col">
+              <label>关联对象</label>
+              <input id="sWho" placeholder="例如：本命 / 4代 / ××" />
+            </div>
+            <div class="col">
+              <label>耗时（分钟）</label>
+              <input id="sMin" type="number" min="0" placeholder="例如：15" />
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>&nbsp;</label>
+              <button id="addCheckinBtn">完成并打卡</button>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>一键生成应援计划（可复制发群）</label>
+              <button id="genPlanBtn" class="mini">生成本周应援计划文本</button>
+              <div class="hint mono" id="planOut" style="margin-top:8px; white-space:pre-wrap;"></div>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="list" id="checkinList"></div>
+          <p class="hint">小建议：应援要“可持续”。把每次耗时记录下来，避免追星变成压力。</p>
+        </div>
+
+        <!-- 周边/预算 -->
+        <div class="body panel" id="panel-shopping">
+          <h2 style="padding:0;border:0;margin:0 0 10px;font-size:14px;">周边/预算（理性追星）</h2>
+
+          <div class="row">
+            <div class="col">
+              <label>项目</label>
+              <input id="bItem" placeholder="例如：专辑/周边/会员/演出交通" />
+            </div>
+            <div class="col">
+              <label>金额（￥）</label>
+              <input id="bAmount" type="number" min="0" step="1" placeholder="例如：199" />
+            </div>
+            <div class="col">
+              <label>分类</label>
+              <select id="bCat">
+                <option value="Album">专辑/音源</option>
+                <option value="Merch" selected>周边</option>
+                <option value="Show">演出/票务</option>
+                <option value="Transport">交通/住宿</option>
+                <option value="Other">其他</option>
+              </select>
+            </div>
+            <div class="col" style="min-width:180px">
+              <label>&nbsp;</label>
+              <button id="addSpendBtn">记一笔</button>
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="list" id="budgetList"></div>
+
+          <div class="split"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>购物/票务 To-Do（不自动下单，只做清单）</label>
+              <textarea id="todoText" placeholder="例如：\n- 周五 8pm 抢票\n- 周边开售提醒\n- 朋友拼邮"></textarea>
+              <div class="btnrow" style="margin-top:10px;">
+                <button class="mini" id="saveTodoBtn">保存清单</button>
+                <button class="mini btn-ghost" id="copyTodoBtn">复制清单</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint">小建议：把“抢票时间/开售时间”同步到日程提醒里，双保险。</p>
+        </div>
+
+        <!-- 成员/代际笔记 -->
+        <div class="body panel" id="panel-notes">
+          <h2 style="padding:0;border:0;margin:0 0 10px;font-size:14px;">成员/代际笔记（你的女朋友专属百科）</h2>
+
+          <div class="row">
+            <div class="col">
+              <label>代际</label>
+              <select id="nGen">
+                <option value="1">1代</option>
+                <option value="2">2代</option>
+                <option value="3" selected>3代</option>
+                <option value="4">4代</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>成员/团名</label>
+              <input id="nName" placeholder="例如：××" />
+            </div>
+            <div class="col">
+              <label>关键词</label>
+              <input id="nKey" placeholder="例如：舞担/rap/搞笑/名场面/口头禅" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label>笔记内容</label>
+              <textarea id="nBody" placeholder="写下“追星知识库”：\n- 名场面\n- 代表作/舞台\n- 互动物料链接\n- 入坑安利话术"></textarea>
+            </div>
+          </div>
+
+          <div class="btnrow" style="margin-top:10px;">
+            <button class="mini" id="saveNoteBtn">保存笔记</button>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>搜索笔记</label>
+              <input id="noteSearch" placeholder="按成员/关键词/内容搜索..." />
+            </div>
+          </div>
+
+          <div class="split"></div>
+
+          <div class="list" id="noteList"></div>
+          <p class="hint">小建议：把“安利话术”写在这里，下次朋友问为什么喜欢某位成员，一秒输出。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastMsg">已保存</span></div>
+
+  <script>
+    // ================
+    // Storage helpers
+    // ================
+    const KEY = "tf_fandom_helper_v1";
+    const now = () => new Date();
+    const fmt = (d) => {
+      if (!d) return "";
+      const dt = new Date(d);
+      if (Number.isNaN(dt.getTime())) return "";
+      const pad = (n) => String(n).padStart(2,"0");
+      return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    };
+    const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+
+    // ================
+    // Preset media (first run only)
+    // ================
+    
+    
+    const PRESET_MEDIA = [
+      {
+        title: "【1代】《星期五练习生》S1-S6 全合集（入坑补课）",
+        platform: "Bilibili",
+        tags: ["1代", "团综", "星期五练习生"],
+        link: "https://www.bilibili.com/video/BV1ZT4y167nE/"
+      },
+      {
+        title: "【2代】《星期五练习生》S6 第六季合集",
+        platform: "Bilibili",
+        tags: ["2代", "团综", "星期五练习生"],
+        link: "https://www.bilibili.com/video/BV1mY4y1r7GD/"
+      },
+      {
+        title: "【3代】团综《一起去做的N件事》合集（完整版）",
+        platform: "Bilibili",
+        tags: ["3代", "团综", "一起去做的N件事"],
+        link: "https://www.bilibili.com/video/BV1Gg411Y7Hf/"
+      },
+      {
+        title: "【4代】团综《星期五练习生》物料合集",
+        platform: "Bilibili",
+        tags: ["4代", "团综", "星期五练习生"],
+        link: "https://www.bilibili.com/video/BV1sM411M7St/"
+      },
+      {
+        title: "【官方】《星期五练习生》单集示例：44 最受欢迎的你（下）",
+        platform: "Bilibili",
+        tags: ["官号", "团综", "全代际"],
+        link: "https://www.bilibili.com/video/BV17M4m1o7BG/"
+      }
+    ];
+
+
+
+    function extractGensFromTags(tags){
+      const gens = new Set();
+      (tags || []).forEach(t=>{
+        const s = String(t || "").trim();
+        if (/1\s*代|一代|^1$/.test(s)) gens.add("1");
+        if (/2\s*代|二代|^2$/.test(s)) gens.add("2");
+        if (/3\s*代|三代|^3$/.test(s)) gens.add("3");
+        if (/4\s*代|四代|^4$/.test(s)) gens.add("4");
+      });
+      return [...gens];
+    }
+
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return {
+          profile: { biasName:"", favGen:[] },
+          ui: { mediaGen: "all" },
+          __presetLoaded: false,
+          events: [],
+          media: [],
+          checkins: [],
+          spends: [],
+          todo: "",
+          notes: []
+        };
+        return JSON.parse(raw);
+      }catch(e){
+        console.warn(e);
+        return {
+          profile: { biasName:"", favGen:[] },
+          ui: { mediaGen: "all" },
+          __presetLoaded: false,
+          events: [],
+          media: [],
+          checkins: [],
+          spends: [],
+          todo: "",
+          notes: []
+        };
+      }
+    }
+    function saveState(s){
+      localStorage.setItem(KEY, JSON.stringify(s));
+    }
+
+    // ================
+    // UI helpers
+    // ================
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg){
+      $("toastMsg").textContent = msg;
+      $("toast").classList.add("show");
+      setTimeout(()=> $("toast").classList.remove("show"), 1600);
+    }
+
+    function escapeHtml(str){
+      return (str ?? "").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function prioTag(p){
+      if(p==="high") return `<span class="tag bad">高</span>`;
+      if(p==="med") return `<span class="tag warn">中</span>`;
+      return `<span class="tag">低</span>`;
+    }
+
+    // ================
+    // Renderers
+    // ================
+    function renderTop(s){
+      $("pillBias").textContent = s.profile.biasName?.trim() ? s.profile.biasName.trim() : "未设置";
+      $("pillMedia").textContent = String(s.media.length);
+
+      const upcoming = s.events
+        .map(e => ({...e, t: new Date(e.time).getTime()}))
+        .filter(e => !Number.isNaN(e.t))
+        .filter(e => e.t >= Date.now())
+        .sort((a,b)=>a.t-b.t)[0];
+
+      $("pillNext").textContent = upcoming ? `${upcoming.title} · ${fmt(upcoming.time)}` : "暂无";
+    }
+
+    function renderKpis(s){
+      $("kpiEvents").textContent = String(s.events.length);
+      $("kpiCheckins").textContent = String(s.checkins.length);
+
+      const m = now();
+      const ym = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,"0")}`;
+      const sum = s.spends
+        .filter(x => (x.ym || "").startsWith(ym))
+        .reduce((acc,x)=> acc + (Number(x.amount)||0), 0);
+
+      $("kpiBudget").textContent = String(sum);
+    }
+
+    function renderEvents(s){
+      const q = $("eventSearch").value.trim().toLowerCase();
+      const f = $("eventFilter").value;
+
+      const items = s.events
+        .map(e => ({...e, t: new Date(e.time).getTime()}))
+        .filter(e => q ? `${e.title} ${e.who} ${e.note}`.toLowerCase().includes(q) : true)
+        .filter(e => {
+          if (f==="all") return true;
+          if (f==="upcoming") return !Number.isNaN(e.t) && e.t >= Date.now();
+          if (f==="past") return !Number.isNaN(e.t) && e.t < Date.now();
+          return true;
+        })
+        .sort((a,b)=> (a.t||0) - (b.t||0));
+
+      $("eventList").innerHTML = items.length ? items.map(e=>{
+        const when = e.time ? fmt(e.time) : "未设置时间";
+        const link = e.link?.trim()
+          ? `<a class="tag ok" href="${escapeHtml(e.link)}" target="_blank" rel="noopener">打开链接</a>`
+          : `<span class="tag">无链接</span>`;
+        return `
+          <div class="item">
+            <div class="meta">
+              <div class="title">${escapeHtml(e.title || "(无标题)")}</div>
+              <div class="sub">
+                <span class="tag">${escapeHtml(e.who || "未关联")}</span>
+                ${prioTag(e.prio)}
+                <span class="tag">${escapeHtml(when)}</span>
+                ${e.note ? `<span class="tag">${escapeHtml(e.note)}</span>` : ``}
+              </div>
+            </div>
+            <div class="ops">
+              ${link}
+              <button class="mini btn-ghost" data-act="done" data-id="${e.id}">标记已结束</button>
+              <button class="mini btn-bad" data-act="del" data-id="${e.id}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="hint">还没有日程。可以先把：生日/官宣/节目更新/直播都加进去。</div>`;
+    }
+
+    function renderMedia(s){
+      const q = $("mediaSearch").value.trim().toLowerCase();
+      const f = $("mediaFilter").value;
+      const g = (s.ui && s.ui.mediaGen) ? s.ui.mediaGen : "all";
+      const bias = (s.profile && s.profile.biasName ? s.profile.biasName.trim().toLowerCase() : "");
+
+      const favSet = new Set((s.profile && s.profile.favGen) ? s.profile.favGen : []);
+
+      const items = s.media
+        .filter(m => q ? `${m.title} ${m.platform} ${(m.tags||[]).join(",")}`.toLowerCase().includes(q) : true)
+        .filter(m => {
+          if (f==="all") return true;
+          if (f==="watched") return !!m.watched;
+          if (f==="unwatched") return !m.watched;
+          return true;
+        })
+        .filter(m => {
+          const gens = Array.isArray(m.gens) ? m.gens : extractGensFromTags(m.tags || []);
+          if (g==="all") return true;
+          if (g==="fav") return gens.some(x => favSet.has(x));
+          return gens.includes(g);
+        })
+        .sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+
+      $("mediaList").innerHTML = items.length ? items.map(m=>{
+        const tags = (m.tags||[]).slice(0,6).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("");
+        const gens = Array.isArray(m.gens) ? m.gens : extractGensFromTags(m.tags || []);
+        const genTags = gens.map(x=>`<span class="tag ok">${escapeHtml(x)}代</span>`).join("");
+        const isBias = bias && (
+          (m.title||"").toLowerCase().includes(bias) ||
+          (m.tags||[]).some(t => String(t||"").toLowerCase().includes(bias))
+        );
+
+        return `
+          <div class="item ${isBias ? "bias" : ""}">
+            <div class="meta">
+              <div class="title">${escapeHtml(m.title || "(无标题)")} ${isBias ? `<span class="heart">❤️</span>` : ``}</div>
+              <div class="sub">
+                <span class="tag ok">${escapeHtml(m.platform || "Other")}</span>
+                ${m.watched ? `<span class="tag ok">已看</span>` : `<span class="tag warn">未看</span>`}
+                ${genTags}
+                ${tags}
+              </div>
+            </div>
+            <div class="ops">
+              ${m.link ? `<a class="tag ok" href="${escapeHtml(m.link)}" target="_blank" rel="noopener">打开</a>` : `<span class="tag">无链接</span>`}
+              <button class="mini btn-ghost" data-act="m2e" data-id="${m.id}">加入日程</button>
+              <button class="mini btn-ghost" data-act="toggle" data-id="${m.id}">${m.watched ? "设为未看" : "设为已看"}</button>
+              <button class="mini btn-bad" data-act="del" data-id="${m.id}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="hint">还没有收藏物料。把官博/B站/抖音链接粘贴进来就行（不做自动抓取）。</div>`;
+    }
+
+    function renderCheckins(s){
+      const items = [...s.checkins].sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+      $("checkinList").innerHTML = items.length ? items.map(c=>{
+        return `
+          <div class="item">
+            <div class="meta">
+              <div class="title">${escapeHtml(c.task || "(无任务)")}</div>
+              <div class="sub">
+                <span class="tag">${escapeHtml(c.who || "未关联")}</span>
+                <span class="tag ok">${escapeHtml(fmt(c.createdAt))}</span>
+                <span class="tag">${escapeHtml((c.minutes||0) + " 分钟")}</span>
+              </div>
+            </div>
+            <div class="ops">
+              <button class="mini btn-bad" data-act="del" data-id="${c.id}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="hint">还没有打卡记录。完成一次“签到/打榜/评论转发”等就记一笔。</div>`;
+    }
+
+    function renderBudget(s){
+      const items = [...s.spends].sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+      $("budgetList").innerHTML = items.length ? items.map(b=>{
+        return `
+          <div class="item">
+            <div class="meta">
+              <div class="title">${escapeHtml(b.item || "(无项目)")}</div>
+              <div class="sub">
+                <span class="tag ok">￥${escapeHtml(b.amount)}</span>
+                <span class="tag">${escapeHtml(b.cat || "Other")}</span>
+                <span class="tag">${escapeHtml(fmt(b.createdAt))}</span>
+              </div>
+            </div>
+            <div class="ops">
+              <button class="mini btn-bad" data-act="del" data-id="${b.id}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="hint">还没有消费记录。记账可以帮助“理性追星、快乐追星”。</div>`;
+    }
+
+    function renderNotes(s){
+      const q = $("noteSearch").value.trim().toLowerCase();
+      const items = s.notes
+        .filter(n => q ? `${n.gen} ${n.name} ${n.key} ${n.body}`.toLowerCase().includes(q) : true)
+        .sort((a,b)=> (b.updatedAt||0)-(a.updatedAt||0));
+      $("noteList").innerHTML = items.length ? items.map(n=>{
+        return `
+          <div class="item">
+            <div class="meta">
+              <div class="title">${escapeHtml(n.name || "(未命名)")}</div>
+              <div class="sub">
+                <span class="tag ok">${escapeHtml(n.gen)}代</span>
+                ${n.key ? `<span class="tag">${escapeHtml(n.key)}</span>` : ``}
+                <span class="tag">${escapeHtml("更新：" + fmt(n.updatedAt))}</span>
+              </div>
+              <div class="sub" style="margin-top:8px; white-space:pre-wrap;">${escapeHtml(n.body || "")}</div>
+            </div>
+            <div class="ops">
+              <button class="mini btn-ghost" data-act="edit" data-id="${n.id}">编辑</button>
+              <button class="mini btn-bad" data-act="del" data-id="${n.id}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="hint">还没有笔记。可以先从“本命名场面/代表舞台/入坑理由”写起。</div>`;
+    }
+
+    function rerenderAll(s){
+      renderTop(s);
+      renderKpis(s);
+      renderEvents(s);
+      renderMedia(s);
+      renderCheckins(s);
+      renderBudget(s);
+      renderNotes(s);
+      $("todoText").value = s.todo || "";
+    }
+
+    // ================
+    // App logic
+    // ================
+    let state = loadState();
+
+    // Backward-compat / defaults
+    state.ui = state.ui || { mediaGen: "all" };
+    if (!state.ui.mediaGen) state.ui.mediaGen = "all";
+
+    // First-run: load preset media once (won't overwrite user's own)
+    if (!state.__presetLoaded) {
+      const nowTs = Date.now();
+      PRESET_MEDIA.forEach(m => {
+        state.media.push({
+          id: uid(),
+          title: m.title,
+          platform: m.platform,
+          tags: m.tags,
+          gens: extractGensFromTags(m.tags),
+          link: m.link,
+          watched: false,
+          createdAt: nowTs
+        });
+      });
+      state.__presetLoaded = true;
+      saveState(state);
+    }
+
+    // Ensure existing media has gens cached (backward compat)
+    (state.media || []).forEach(m=>{
+      if (!Array.isArray(m.gens)) m.gens = extractGensFromTags(m.tags || []);
+    });
+    saveState(state);
+
+    // Dialog state
+    let __pendingMediaForEvent = null;
+
+
+    function initProfile(){
+      $("biasName").value = state.profile.biasName || "";
+      // multi-select
+      const set = new Set(state.profile.favGen || []);
+      [...$("favGen").options].forEach(o => o.selected = set.has(o.value));
+    }
+
+    // Tabs
+    $("tabs").addEventListener("click", (e)=>{
+      const btn = e.target.closest(".tab");
+      if(!btn) return;
+      [...document.querySelectorAll(".tab")].forEach(t=>t.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      [...document.querySelectorAll(".panel")].forEach(p=>p.classList.remove("active"));
+      $(`panel-${tab}`).classList.add("active");
+    });
+
+    // Save profile
+    $("saveProfileBtn").addEventListener("click", ()=>{
+      const bias = $("biasName").value.trim();
+      const fav = [...$("favGen").selectedOptions].map(o=>o.value);
+      state.profile = { biasName: bias, favGen: fav };
+      saveState(state);
+      rerenderAll(state);
+      toast("设置已保存");
+    });
+
+    // Add event
+    $("addEventBtn").addEventListener("click", ()=>{
+      const title = $("evTitle").value.trim();
+      const who = $("evWho").value.trim();
+      const time = $("evTime").value;
+      const prio = $("evPrio").value;
+      const link = $("evLink").value.trim();
+      const note = $("evNote").value.trim();
+
+      if(!title){
+        toast("请先填日程标题");
+        return;
+      }
+      state.events.push({
+        id: uid(),
+        title, who, time, prio, link, note,
+        createdAt: Date.now(),
+        ended: false
+      });
+      saveState(state);
+      // reset a few
+      $("evTitle").value = "";
+      $("evLink").value = "";
+      $("evNote").value = "";
+      rerenderAll(state);
+      toast("已添加日程");
+    });
+
+    // Event list ops
+    $("eventList").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      if(act==="del"){
+        state.events = state.events.filter(x=>x.id!==id);
+        saveState(state);
+        rerenderAll(state);
+        toast("已删除");
+      }
+      if(act==="done"){
+        // mark ended by setting time to past if time exists
+        const it = state.events.find(x=>x.id===id);
+        if(it){
+          it.ended = true;
+          if(it.time){
+            // keep time, just allow filter based on actual time
+          }
+          saveState(state);
+          rerenderAll(state);
+          toast("已标记");
+        }
+      }
+    });
+
+    $("eventSearch").addEventListener("input", ()=>renderEvents(state));
+    $("eventFilter").addEventListener("change", ()=>renderEvents(state));
+
+    // Add media
+    $("addMediaBtn").addEventListener("click", ()=>{
+      const title = $("mTitle").value.trim();
+      const platform = $("mPlatform").value;
+      const tags = $("mTags").value.split(",").map(s=>s.trim()).filter(Boolean);
+      const link = $("mLink").value.trim();
+      if(!title || !link){
+        toast("请填写标题和链接");
+        return;
+      }
+      state.media.push({
+        id: uid(),
+        title, platform, tags,
+        gens: extractGensFromTags(tags),
+        link,
+        watched: false,
+        createdAt: Date.now()
+      });
+      saveState(state);
+      $("mTitle").value = "";
+      $("mTags").value = "";
+      $("mLink").value = "";
+      rerenderAll(state);
+      toast("已收藏");
+    });
+
+    // Media ops
+    $("mediaList").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+
+      if(act==="del"){
+        state.media = state.media.filter(x=>x.id!==id);
+        saveState(state);
+        rerenderAll(state);
+        toast("已删除");
+        return;
+      }
+
+      if(act==="toggle"){
+        const it = state.media.find(x=>x.id===id);
+        if(it){
+          it.watched = !it.watched;
+          saveState(state);
+          rerenderAll(state);
+          toast(it.watched ? "已设为已看" : "已设为未看");
+        }
+        return;
+      }
+
+      if(act==="m2e"){
+        const it = state.media.find(x=>x.id===id);
+        if(!it){
+          toast("找不到该物料");
+          return;
+        }
+        __pendingMediaForEvent = it;
+        // Prefill dialog
+        $("m2eTitle").value = it.title || "物料观看";
+        const bias = state.profile?.biasName?.trim() || "";
+        const gens = Array.isArray(it.gens) ? it.gens : extractGensFromTags(it.tags||[]);
+        const genText = gens.length ? (gens.join("/") + "代") : "";
+        $("m2eWho").value = bias || genText || (it.tags && it.tags[0]) || "";
+        $("m2eLink").value = it.link || "";
+        $("m2eNote").value = "";
+        $("m2ePrio").value = "med";
+        $("m2eTime").value = "";
+        const dlg = $("media2eventDlg");
+        if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+        else alert("你的浏览器不支持 dialog 标签，请换 Chrome / Edge。");
+      }
+    });
+
+    $("mediaSearch").addEventListener("input", ()=>renderMedia(state));
+    $("mediaFilter").addEventListener("change", ()=>renderMedia(state));
+
+    // Add checkin
+    $("addCheckinBtn").addEventListener("click", ()=>{
+      const task = $("sTask").value.trim();
+      const who = $("sWho").value.trim();
+      const minutes = Number($("sMin").value || 0);
+      if(!task){
+        toast("请填写应援任务");
+        return;
+      }
+      state.checkins.push({
+        id: uid(),
+        task, who, minutes,
+        createdAt: Date.now()
+      });
+      saveState(state);
+      $("sTask").value = "";
+      $("sMin").value = "";
+      rerenderAll(state);
+      toast("已打卡");
+    });
+
+    $("checkinList").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      if(btn.dataset.act!=="del") return;
+      const id = btn.dataset.id;
+      state.checkins = state.checkins.filter(x=>x.id!==id);
+      saveState(state);
+      rerenderAll(state);
+      toast("已删除");
+    });
+
+    // Generate plan text
+    $("genPlanBtn").addEventListener("click", ()=>{
+      const bias = state.profile.biasName?.trim() || "本命";
+      const gens = (state.profile.favGen||[]).length ? (state.profile.favGen.join("/") + "代") : "全代际";
+      // Next 7 days events
+      const start = Date.now();
+      const end = start + 7*24*3600*1000;
+      const evs = state.events
+        .map(e=>({...e, t:new Date(e.time).getTime()}))
+        .filter(e => !Number.isNaN(e.t) && e.t>=start && e.t<=end)
+        .sort((a,b)=>a.t-b.t);
+
+      const topTasks = state.checkins.slice(-8).reverse().map(c=>c.task).slice(0,5);
+
+      const lines = [];
+      lines.push(`【本周追星计划】`);
+      lines.push(`关注：${bias}（${gens}）`);
+      lines.push(``);
+      lines.push(`1) 本周日程（未来7天）`);
+      if(evs.length){
+        evs.forEach((e,i)=> lines.push(`- ${i+1}. ${fmt(e.time)}｜${e.title}${e.who ? `（${e.who}）` : ""}`));
+      }else{
+        lines.push(`- 暂无已记录日程（可以去“日程提醒”里补上直播/节目更新时间/生日等）`);
+      }
+      lines.push(``);
+      lines.push(`2) 应援动作（可持续版）`);
+      if(topTasks.length){
+        topTasks.forEach((t,i)=> lines.push(`- ${i+1}. ${t}`));
+      }else{
+        lines.push(`- 超话签到 / 评论转发 / 打榜（按时间精力选1-2个即可）`);
+      }
+      lines.push(``);
+      lines.push(`3) 物料清单`);
+      lines.push(`- 从“物料收藏”里挑 1-2 个未看链接，安排一个轻松的观看时间`);
+      lines.push(``);
+      lines.push(`（温馨提示：快乐第一，别熬夜硬扛）`);
+
+      $("planOut").textContent = lines.join("\n");
+      navigator.clipboard?.writeText(lines.join("\n")).then(()=>toast("已生成并复制计划文本")).catch(()=>toast("已生成计划文本"));
+    });
+
+    // Add spend
+    $("addSpendBtn").addEventListener("click", ()=>{
+      const item = $("bItem").value.trim();
+      const amount = Number($("bAmount").value || 0);
+      const cat = $("bCat").value;
+      if(!item || !(amount>=0)){
+        toast("请填写项目与金额");
+        return;
+      }
+      const d = now();
+      const ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+      state.spends.push({
+        id: uid(),
+        item, amount, cat, ym,
+        createdAt: Date.now()
+      });
+      saveState(state);
+      $("bItem").value = "";
+      $("bAmount").value = "";
+      rerenderAll(state);
+      toast("已记账");
+    });
+
+    $("budgetList").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      if(btn.dataset.act!=="del") return;
+      const id = btn.dataset.id;
+      state.spends = state.spends.filter(x=>x.id!==id);
+      saveState(state);
+      rerenderAll(state);
+      toast("已删除");
+    });
+
+    // Todo
+    $("saveTodoBtn").addEventListener("click", ()=>{
+      state.todo = $("todoText").value || "";
+      saveState(state);
+      toast("清单已保存");
+    });
+    $("copyTodoBtn").addEventListener("click", ()=>{
+      const text = $("todoText").value || "";
+      navigator.clipboard?.writeText(text).then(()=>toast("已复制清单")).catch(()=>toast("复制失败（可手动复制）"));
+    });
+
+    // Notes
+    $("saveNoteBtn").addEventListener("click", ()=>{
+      const gen = $("nGen").value;
+      const name = $("nName").value.trim();
+      const key = $("nKey").value.trim();
+      const body = $("nBody").value;
+
+      if(!name){
+        toast("请填写成员/团名");
+        return;
+      }
+      // upsert by gen+name
+      const existing = state.notes.find(n => n.gen===gen && n.name===name);
+      if(existing){
+        existing.key = key;
+        existing.body = body;
+        existing.updatedAt = Date.now();
+        toast("笔记已更新");
+      }else{
+        state.notes.push({
+          id: uid(),
+          gen, name, key, body,
+          updatedAt: Date.now()
+        });
+        toast("笔记已保存");
+      }
+      saveState(state);
+      rerenderAll(state);
+    });
+
+    $("noteList").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      if(act==="del"){
+        state.notes = state.notes.filter(x=>x.id!==id);
+        saveState(state);
+        rerenderAll(state);
+        toast("已删除");
+      }
+      if(act==="edit"){
+        const it = state.notes.find(x=>x.id===id);
+        if(it){
+          $("nGen").value = it.gen;
+          $("nName").value = it.name;
+          $("nKey").value = it.key || "";
+          $("nBody").value = it.body || "";
+          toast("已载入到编辑区");
+          // switch to notes panel (already there)
+        }
+      }
+    });
+
+    $("noteSearch").addEventListener("input", ()=>renderNotes(state));
+
+    // Export / Import
+    $("exportBtn").addEventListener("click", ()=>{
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tf-fandom-helper-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("已导出备份文件");
+    });
+
+    $("importBtn").addEventListener("click", ()=> $("importFile").click());
+    $("importFile").addEventListener("change", async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try{
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        // naive validation
+        if(!parsed || typeof parsed !== "object") throw new Error("invalid");
+        state = {
+          profile: parsed.profile || {biasName:"", favGen:[]},
+          ui: parsed.ui || { mediaGen: "all" },
+          __presetLoaded: parsed.__presetLoaded ?? true,
+          events: Array.isArray(parsed.events) ? parsed.events : [],
+          media: Array.isArray(parsed.media) ? parsed.media : [],
+          checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+          spends: Array.isArray(parsed.spends) ? parsed.spends : [],
+          todo: parsed.todo || "",
+          notes: Array.isArray(parsed.notes) ? parsed.notes : []
+        };
+        state.ui = state.ui || { mediaGen: "all" };
+        if (!state.ui.mediaGen) state.ui.mediaGen = "all";
+        saveState(state);
+        initProfile();
+        rerenderAll(state);
+        toast("已导入数据");
+      }catch(err){
+        console.warn(err);
+        toast("导入失败：文件格式不对");
+      }finally{
+        e.target.value = "";
+      }
+    });
+
+    // Reset
+    $("resetBtn").addEventListener("click", ()=>{
+      const ok = confirm("确定清空本地数据吗？此操作不可撤销（建议先导出备份）。");
+      if(!ok) return;
+      localStorage.removeItem(KEY);
+      state = loadState();
+      initProfile();
+      rerenderAll(state);
+      $("planOut").textContent = "";
+      toast("已清空");
+    });
+
+
+    // Media generation filter chips
+    const mediaGenChips = $("mediaGenChips");
+    if (mediaGenChips){
+      mediaGenChips.addEventListener("click", (e)=>{
+        const b = e.target.closest("button");
+        if(!b) return;
+        const gen = b.dataset.gen;
+        if(!gen) return;
+        state.ui.mediaGen = gen;
+        saveState(state);
+        // visual active
+        [...mediaGenChips.querySelectorAll("button")].forEach(x=>{
+          x.style.borderColor = "var(--line)";
+          x.style.color = "var(--muted)";
+        });
+        b.style.borderColor = "rgba(110,231,255,.55)";
+        b.style.color = "var(--text)";
+        renderMedia(state);
+        toast(gen==="all" ? "已显示全部物料" : (gen==="fav" ? "只看关注代际" : `已筛选：${gen}代`));
+      });
+      // init active style
+      const initGen = (state.ui && state.ui.mediaGen) ? state.ui.mediaGen : "all";
+      const initBtn = mediaGenChips.querySelector(`button[data-gen="${initGen}"]`) || mediaGenChips.querySelector('button[data-gen="all"]');
+      if (initBtn) {
+        initBtn.style.borderColor = "rgba(110,231,255,.55)";
+        initBtn.style.color = "var(--text)";
+      }
+    }
+
+    // Media -> Event dialog
+    const mediaDlg = $("media2eventDlg");
+    if (mediaDlg){
+      $("m2eCancel").addEventListener("click", ()=> mediaDlg.close());
+
+      $("m2eSave").addEventListener("click", ()=>{
+        const title = $("m2eTitle").value.trim();
+        const who = $("m2eWho").value.trim();
+        const time = $("m2eTime").value;
+        const prio = $("m2ePrio").value;
+        const link = $("m2eLink").value.trim();
+        const note = $("m2eNote").value.trim();
+
+        if(!title){
+          toast("请填写日程标题");
+          return;
+        }
+        if(!time){
+          toast("请选择时间");
+          return;
+        }
+
+        state.events.push({
+          id: uid(),
+          title,
+          who,
+          time,
+          prio,
+          link: link || (__pendingMediaForEvent && __pendingMediaForEvent.link) || "",
+          note,
+          createdAt: Date.now(),
+          ended: false
+        });
+
+        saveState(state);
+        mediaDlg.close();
+        rerenderAll(state);
+        toast("已加入日程");
+      });
+    }
+
+    // Open-page reminder: today's unwatched media
+    (function(){
+      const start = new Date();
+      start.setHours(0,0,0,0);
+      const end = new Date(start);
+      end.setDate(end.getDate()+1);
+      const n = (state.media||[]).filter(m => !m.watched && (m.createdAt||0) >= start.getTime() && (m.createdAt||0) < end.getTime()).length;
+      if (n > 0){
+        toast(`🔔 今天有 ${n} 条未看的物料`);
+      }
+    })();
+
+
+    // Initial paint
+    initProfile();
+    rerenderAll(state);
+  </script>
+</body>
+</html>
